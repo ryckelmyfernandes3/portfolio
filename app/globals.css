@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg text-fg antialiased;
+    font-feature-settings: "cv01", "ss01";
+  }
+
+  ::selection {
+    @apply bg-purple/30 text-fg;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-purple/60 ring-offset-2 ring-offset-bg;
+  }
+}
+
+@layer utilities {
+  .kicker {
+    @apply text-xs font-medium uppercase tracking-[0.16em] text-purple;
+  }
+
+  /* Card de superfície (Linear/Vercel) */
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  /* Brilho sutil de roxo no topo de um card em destaque */
+  .glow-purple {
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35),
+      0 40px 80px -50px rgba(139, 92, 246, 0.6);
+  }
+
+  .hairline {
+    @apply h-px w-full bg-line;
+  }
+
+  .star-tw { animation: twinkle var(--tw, 6s) ease-in-out infinite; }
+  .nebula-drift { animation: nebula 34s ease-in-out infinite; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.85; }
+}
+@keyframes nebula {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3%, 2%) scale(1.06); }
+}
+
+/* rolagem contínua e perfeitamente cíclica das camadas (parallax) */
+@keyframes star-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -50%, 0); } }
+/* respiração da luz lateral (sol fora do quadro) */
+@keyframes sun-breathe { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+
+.layer-far { animation: star-scroll 120s linear infinite; will-change: transform; }
+.layer-mid { animation: star-scroll 78s linear infinite; will-change: transform; }
+.layer-near { animation: star-scroll 46s linear infinite; will-change: transform; }
+.sun-light { animation: sun-breathe 11s ease-in-out infinite; will-change: opacity, transform; }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+/* Mantém o scroll instantâneo para quem prefere menos movimento,
+   mas o fundo de "espaço" continua animando (é parte da identidade). */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

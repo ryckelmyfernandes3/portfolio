@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ryckelmy Fernandes — Da operação aos dados</title>
+  <meta name="description" content="Nunca quis ser programador. Sempre quis resolver problemas. Prevenção de perdas, dados e engenharia de produção." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f4ee;
+      --ink: #1c1a17;
+      --muted: rgba(28, 26, 23, 0.62);
+      --soft: rgba(28, 26, 23, 0.45);
+      --line: rgba(28, 26, 23, 0.12);
+      --accent: #b4501f;
+      --teal: #1f7a6b;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+      --content: 1120px;
+      --readable: 680px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; line-height: 1.08; }
+    a { color: inherit; }
+    em { font-family: var(--serif); font-style: italic; }
+    ::selection { background: rgba(180, 80, 31, 0.22); }
+
+    .wrap { max-width: var(--content); margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+    @media (min-width: 640px) { .wrap { padding-left: 32px; padding-right: 32px; } }
+    .readable { max-width: var(--readable); }
+
+    .kicker {
+      font-size: 12px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.18em; color: var(--accent);
+    }
+    .rule { height: 1px; background: var(--line); }
+    section { scroll-margin-top: 6rem; }
+    .bordertop { border-top: 1px solid var(--line); }
+    .sec-pad { padding-top: 80px; padding-bottom: 80px; }
+    @media (min-width: 640px) { .sec-pad { padding-top: 96px; padding-bottom: 96px; } }
+
+    /* nav */
+    header.nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      transition: background .3s, border-color .3s; border-bottom: 1px solid transparent;
+    }
+    header.nav.scrolled { background: rgba(246,244,238,.85); backdrop-filter: blur(8px); border-bottom-color: var(--line); }
+    .nav-inner { max-width: var(--content); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 20px; }
+    @media (min-width: 640px) { .nav-inner { padding: 16px 32px; } }
+    .brand { font-family: var(--serif); font-size: 18px; font-weight: 600; }
+    .nav-links { display: none; gap: 28px; }
+    .nav-links a { font-size: 14px; color: var(--muted); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    @media (min-width: 768px) { .nav-links { display: flex; } .nav-cta { display: none; } }
+
+    /* hero */
+    .hero { display: grid; gap: 48px; align-items: center; padding-top: 128px; padding-bottom: 64px; }
+    @media (min-width: 640px) { .hero { padding-top: 160px; } }
+    @media (min-width: 1024px) { .hero { grid-template-columns: 1.05fr 0.95fr; gap: 56px; } }
+    .hero h1 { font-size: 2.5rem; margin-top: 24px; }
+    @media (min-width: 640px) { .hero h1 { font-size: 3.6rem; } }
+    .deck { margin-top: 28px; max-width: 36rem; font-size: 19px; line-height: 1.65; color: var(--muted); }
+    .deck em { color: var(--ink); }
+    .hero-actions { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
+    .link-accent { font-size: 16px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+    .link-accent:hover { color: var(--accent); }
+    .link-muted { font-size: 16px; font-weight: 500; color: var(--muted); text-decoration: none; }
+    .link-muted:hover { color: var(--ink); }
+
+    .panel {
+      border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.5);
+      padding: 24px; box-shadow: 0 1px 0 rgba(28,26,23,.04), 0 30px 60px -40px rgba(28,26,23,.35);
+    }
+    @media (min-width: 640px) { .panel { padding: 28px; } }
+    .big-num { font-family: var(--serif); font-weight: 600; color: var(--accent); font-size: 3rem; margin-top: 12px; letter-spacing: -0.02em; }
+    @media (min-width: 640px) { .big-num { font-size: 3.6rem; } }
+    .panel .cap { margin-top: 4px; font-size: 14px; color: var(--muted); }
+    .chart-box { margin-top: 20px; height: 224px; }
+
+    /* numbers */
+    .numbers { display: grid; gap: 32px; padding: 48px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    @media (min-width: 640px) { .numbers { grid-template-columns: repeat(3, 1fr); gap: 40px; } }
+    .numbers .v { font-family: var(--serif); font-weight: 600; font-size: 3rem; letter-spacing: -0.02em; }
+    @media (min-width: 640px) { .numbers .v { font-size: 3.6rem; } }
+    .numbers .l { margin-top: 12px; max-width: 28ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+    /* section heading */
+    .sh { max-width: var(--readable); }
+    .sh .top { display: flex; align-items: center; gap: 12px; }
+    .sh .top .line { height: 1px; flex: 1; background: var(--line); }
+    .sh h2 { margin-top: 20px; font-size: 2rem; }
+    @media (min-width: 640px) { .sh h2 { font-size: 2.5rem; } }
+    .sh .deck2 { margin-top: 16px; font-size: 18px; line-height: 1.6; color: var(--muted); }
+
+    /* question */
+    .lead { margin-top: 24px; font-family: var(--serif); font-size: 1.5rem; line-height: 1.3; }
+    @media (min-width: 640px) { .lead { font-size: 1.85rem; } }
+    .lead + p { margin-top: 24px; font-size: 18px; line-height: 1.7; color: var(--muted); }
+
+    /* story */
+    .story-grid { margin-top: 48px; display: grid; gap: 48px; }
+    @media (min-width: 1024px) { .story-grid { grid-template-columns: 280px 1fr; gap: 64px; } }
+    figure.portrait { position: relative; }
+    @media (min-width: 1024px) { figure.portrait { position: sticky; top: 112px; } }
+    .portrait .frame {
+      position: relative; aspect-ratio: 4/5; border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(28,26,23,.04) center/cover no-repeat; overflow: hidden;
+      display: grid; place-items: center;
+    }
+    .portrait .frame::before { content: ""; position: absolute; inset: -12px; border: 1px solid rgba(180,80,31,.3); border-radius: 16px; }
+    .portrait .initials { font-family: var(--serif); font-size: 4.5rem; font-weight: 600; color: rgba(28,26,23,.15); }
+    .portrait figcaption { margin-top: 12px; font-size: 14px; color: var(--soft); }
+    .prose { max-width: var(--readable); font-family: var(--serif); font-size: 19px; line-height: 1.8; color: rgba(28,26,23,.85); }
+    .prose p + p { margin-top: 24px; }
+    .prose p:first-child::first-letter {
+      font-family: var(--serif); color: var(--accent); float: left; font-size: 3.4em;
+      line-height: .78; padding-right: .08em; margin-top: .04em; font-weight: 600;
+    }
+    blockquote.pull { margin: 32px 0; border-left: 2px solid var(--accent); padding-left: 20px; font-size: 1.3rem; font-style: italic; line-height: 1.35; color: var(--ink); }
+
+    /* journey / lists */
+    .ilist { margin-top: 48px; max-width: var(--readable); }
+    .irow { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; border-top: 1px solid var(--line); padding: 24px 0; }
+    .inum { font-family: var(--serif); font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .irow h3 { font-size: 1.25rem; }
+    .irow .desc { margin-top: 6px; font-size: 18px; line-height: 1.6; color: var(--muted); }
+
+    /* impact */
+    .bars-card { margin-top: 48px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.5); padding: 24px; }
+    @media (min-width: 640px) { .bars-card { padding: 36px; } }
+    .bars { display: flex; align-items: flex-end; justify-content: center; gap: 48px; }
+    @media (min-width: 640px) { .bars { gap: 80px; } }
+    .bar-col { display: flex; flex-direction: column; align-items: center; width: 112px; }
+    @media (min-width: 640px) { .bar-col { width: 128px; } }
+    .bar-val { font-family: var(--serif); font-weight: 600; font-size: 1.5rem; margin-bottom: 12px; letter-spacing: -0.01em; }
+    .bar-track { display: flex; align-items: flex-end; width: 100%; height: 220px; }
+    .bar { width: 100%; border-radius: 8px 8px 0 0; transform: scaleY(0); transform-origin: bottom; transition: transform 1s cubic-bezier(.22,1,.36,1); }
+    .reveal.in .bar { transform: scaleY(1); }
+    .bar-lbl { margin-top: 12px; }
+    .bars-cap { margin-top: 24px; text-align: center; font-size: 14px; color: var(--muted); }
+    .steps { margin-top: 56px; max-width: var(--readable); }
+    .step { display: grid; gap: 6px; border-top: 1px solid var(--line); padding: 24px 0; }
+    @media (min-width: 640px) { .step { grid-template-columns: 160px 1fr; gap: 24px; } }
+    .step .txt { font-size: 18px; line-height: 1.6; color: rgba(28,26,23,.8); }
+
+    /* projects */
+    .proj-grid { margin-top: 48px; display: grid; gap: 40px; align-items: center; }
+    @media (min-width: 1024px) { .proj-grid { grid-template-columns: 1fr 1fr; gap: 56px; } }
+    .proj-grid p { font-size: 18px; line-height: 1.65; }
+    .proj-lead { color: rgba(28,26,23,.8); }
+    .proj-desc { margin-top: 20px; color: var(--muted); }
+    .proj-cta { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+    .proj-cta .meta { font-size: 14px; color: var(--soft); }
+    .mockup { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); box-shadow: 0 30px 60px -40px rgba(28,26,23,.4); }
+    .others { margin-top: 32px; max-width: var(--readable); }
+    .orow { display: grid; gap: 4px; border-top: 1px solid var(--line); padding: 20px 0; }
+    @media (min-width: 640px) { .orow { grid-template-columns: 1fr auto; align-items: baseline; gap: 24px; } }
+    .orow .name { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+    .orow .name span { font-family: var(--sans); font-size: 16px; font-weight: 400; color: var(--muted); }
+    .orow .odesc { margin-top: 4px; color: var(--muted); }
+    .orow .status { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--soft); white-space: nowrap; }
+
+    /* beginning */
+    .closing { margin-top: 32px; font-family: var(--serif); font-size: 1.6rem; line-height: 1.3; }
+    @media (min-width: 640px) { .closing { font-size: 1.9rem; } }
+
+    /* contact */
+    .channels { margin-top: 48px; max-width: var(--readable); }
+    .crow { display: grid; grid-template-columns: 120px 1fr auto; align-items: baseline; gap: 16px; border-top: 1px solid var(--line); padding: 20px 0; text-decoration: none; }
+    .crow .clab { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--soft); }
+    .crow .cval { font-family: var(--serif); font-size: 18px; transition: color .2s; }
+    .crow:hover .cval, .crow:hover .arrow { color: var(--accent); }
+    .arrow { color: rgba(28,26,23,.3); }
+
+    /* footer */
+    footer { border-top: 1px solid var(--line); }
+    .foot { max-width: var(--content); margin: 0 auto; padding: 48px 20px; display: flex; flex-direction: column; gap: 24px; justify-content: space-between; }
+    @media (min-width: 640px) { .foot { flex-direction: row; align-items: flex-end; padding: 48px 32px; } }
+    .foot .fname { font-family: var(--serif); font-size: 18px; font-weight: 600; }
+    .foot .ftag { margin-top: 4px; font-size: 14px; font-style: italic; color: var(--muted); }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); }
+    .foot-links a { text-decoration: none; }
+    .foot-links a:hover { color: var(--accent); }
+
+    .demo-tag {
+      position: fixed; bottom: 14px; left: 14px; z-index: 60;
+      background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px;
+      opacity: .85;
+    }
+
+    /* reveal */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    /* chart line draw */
+    .rc-line { stroke-dasharray: 560; stroke-dashoffset: 560; animation: draw 1.6s cubic-bezier(.22,1,.36,1) .5s forwards; }
+    .rc-area { opacity: 0; animation: fadein 1s ease 1s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes fadein { to { opacity: 1; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .bar, .rc-line, .rc-area { transition: none !important; animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <span class="demo-tag">Prévia · em construção</span>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">Ryckelmy Fernandes</a>
+      <nav class="nav-links">
+        <a href="#historia">História</a>
+        <a href="#trajetoria">Trajetória</a>
+        <a href="#mente">Como penso</a>
+        <a href="#projetos">SAPP</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <a href="#contato" class="nav-cta">Contato</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="top" class="wrap hero">
+      <div>
+        <p class="kicker reveal">Prevenção de Perdas · Dados · Engenharia de Produção</p>
+        <h1 class="reveal">Nunca quis apenas escrever código.</h1>
+        <p class="deck reveal">
+          Sempre fui movido por uma pergunta — <em>existe uma forma melhor de fazer isso?</em>
+          Foi ela que me levou da operação de uma farmácia a transformar dados em decisões.
+        </p>
+        <div class="hero-actions reveal">
+          <a href="#historia" class="link-accent">Conheça minha história</a>
+          <a href="#projetos" class="link-muted">Explorar projetos →</a>
+        </div>
+      </div>
+
+      <div class="panel reveal">
+        <p class="kicker" style="color: var(--soft)">Um caso real · receita/mês com itens a vencer</p>
+        <p class="big-num">R$ <span data-count="70">0</span> mil</p>
+        <p class="cap">partindo de R$ 8,5 mil — sem aumentar as perdas na mesma proporção</p>
+        <div class="chart-box">
+          <svg viewBox="0 0 520 300" style="width:100%;height:100%" aria-label="Curva de recuperação de receita">
+            <defs>
+              <linearGradient id="rc-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b4501f" stop-opacity="0.22" />
+                <stop offset="1" stop-color="#b4501f" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <line x1="16" x2="504" y1="84" y2="84" stroke="#1c1a17" stroke-opacity="0.07" />
+            <line x1="16" x2="504" y1="144" y2="144" stroke="#1c1a17" stroke-opacity="0.07" />
+            <line x1="16" x2="504" y1="204" y2="204" stroke="#1c1a17" stroke-opacity="0.07" />
+            <line x1="16" x2="504" y1="264" y2="264" stroke="#1c1a17" stroke-opacity="0.07" />
+            <path class="rc-area" d="M16 238 L113.6 205 L211.2 162 L308.8 122 L406.4 79 L504 49 L504 264 L16 264 Z" fill="url(#rc-fill)" />
+            <path class="rc-line" d="M16 238 L113.6 205 L211.2 162 L308.8 122 L406.4 79 L504 49" fill="none" stroke="#b4501f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16" cy="238" r="5" fill="#f6f4ee" stroke="#b4501f" stroke-width="3" />
+            <circle cx="504" cy="49" r="5" fill="#f6f4ee" stroke="#b4501f" stroke-width="3" />
+            <text x="16" y="288" font-size="13" fill="#1c1a17" fill-opacity="0.5">Início · R$ 8,5 mil</text>
+            <text x="504" y="288" font-size="13" fill="#b4501f" font-weight="600" text-anchor="end">Hoje · R$ 70 mil</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUMBERS -->
+    <section class="wrap">
+      <div class="numbers">
+        <div class="reveal"><p class="v"><span data-count="8">0</span>×</p><p class="l">mais receita do que o ponto de partida com itens a vencer</p></div>
+        <div class="reveal"><p class="v"><span data-count="20">0</span> anos</p><p class="l">a idade em que conquistei a vaga de supervisor</p></div>
+        <div class="reveal"><p class="v"><span data-count="4">0</span> anos</p><p class="l">vivendo a operação do varejo, da ponta à gestão</p></div>
+      </div>
+    </section>
+
+    <!-- QUESTION -->
+    <section id="pergunta" class="wrap bordertop sec-pad">
+      <div class="readable">
+        <span class="kicker reveal">A pergunta que mudou minha carreira</span>
+        <p class="lead reveal">Enquanto muita gente via só uma planilha cheia de números, eu ficava me perguntando por que aquilo precisava ser tão complicado.</p>
+        <p class="reveal">Foi aí que entendi uma coisa: tecnologia não é pra impressionar ninguém. É pra tirar da frente o trabalho que não precisava existir.</p>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section id="historia" class="wrap bordertop sec-pad">
+      <div class="sh">
+        <div class="top reveal"><span class="kicker">Minha história</span><span class="line"></span></div>
+        <h2 class="reveal">Como eu cheguei até aqui</h2>
+      </div>
+      <div class="story-grid">
+        <figure class="portrait reveal">
+          <div class="frame" style="background-image:url('ryckelmy.jpg')"><span class="initials">RF</span></div>
+          <figcaption>Ryckelmy Fernandes · Ituiutaba, MG</figcaption>
+        </figure>
+        <div class="prose reveal">
+          <p>Sempre fui apaixonado por tecnologia. Quando criança e adolescente, passava horas mergulhado em jogos e filmes de ficção científica. Battlefield, Counter-Strike e tantas outras franquias despertavam em mim uma curiosidade enorme sobre como as coisas funcionavam por trás das telas. Naquela época eu não imaginava que, anos depois, essa curiosidade se tornaria uma das minhas maiores ferramentas profissionais.</p>
+          <p>Minha primeira grande oportunidade veio na Drogasil. Entrei como operador de caixa e, em poucos meses, fui promovido a balconista. Foi ali que descobri uma paixão inesperada: o ambiente farmacêutico e a complexidade da operação de uma loja.</p>
+          <p>Com pouco mais de seis meses na função, fui indicado para o processo seletivo interno de supervisor. Na época eu tinha apenas 19 anos e ainda não atendia ao requisito de idade. Assim que completei 20, fui indicado de novo e consegui a vaga, sendo um dos destaques do processo.</p>
+          <p>Como supervisor, passei por diferentes modelos de loja e aprendi a lidar com pessoas, processos e decisões diárias. Era responsável por conferência de cofres, gestão dos caixas, compras de insumos, notas fiscais, abertura de chamados e coordenação das equipes. Mais do que liderança, aprendi que uma operação eficiente depende de organização e informação.</p>
+          <p>Algum tempo depois, decidi mudar de cidade e recomeçar em Ituiutaba. Minha intenção era voltar para a rotina de balconista, mas o destino tinha outros planos: recebi o convite para integrar a equipe administrativa das Farmácias Cruzeiro.</p>
+          <p>Foi uma mudança que transformou completamente minha visão sobre o varejo. Passei a atuar na Prevenção de Perdas e pude enxergar a operação de uma rede inteira, entendendo como decisões estratégicas impactam resultados financeiros.</p>
+          <p>Um dos trabalhos que mais me orgulham foi com os produtos próximos ao vencimento. Conseguimos sair de uma média próxima de R$ 8.500 para mais de R$ 70.000 mensais em receita com esses itens, permitindo ampliar estoques sem elevar proporcionalmente as perdas.</p>
+          <p>Mas havia algo que sempre me acompanhou desde criança: a curiosidade. Enquanto muitos enxergavam apenas planilhas, eu enxergava oportunidades.</p>
+          <p>Foi essa inquietação que me levou a conhecer as inteligências artificiais. Descobri que elas poderiam ser muito mais do que ferramentas de conversa: poderiam acelerar análises, automatizar processos e transformar dados brutos em decisões claras.</p>
+          <p>Comecei criando páginas simples para visualizar informações de um jeito mais intuitivo. Depois conheci o Claude e o Claude Code, que abriram uma porta completamente nova. Mesmo sem formação tradicional em desenvolvimento, consegui construir sistemas que automatizam tarefas que antes exigiam horas de trabalho manual.</p>
+          <p>Mas minha motivação nunca foi programar por programar. Sempre foi facilitar a vida das pessoas. Pra mim, uma boa ferramenta é aquela que tanto o diretor quanto quem acabou de entrar na empresa conseguem entender.</p>
+          <p>Foi assim que nasceu minha paixão por Business Intelligence. Empresas que sabem interpretar seus dados conseguem enxergar oportunidades, antecipar riscos e decidir com muito mais segurança.</p>
+          <blockquote class="pull">Hoje enxergo os dados como os antigos navegadores enxergavam as estrelas: eles apontam o caminho.</blockquote>
+          <p>Por isso, além da prevenção de perdas, passei a fazer análises de mercado, identificar vulnerabilidades, estudar rupturas e criar soluções que transformam números em ações concretas.</p>
+          <p>E foi justamente essa visão que me levou à Engenharia de Produção. Eu procurava uma graduação que reunisse gestão, negócios, projetos, processos e tecnologia, e encontrei um curso que forma gente capaz de liderar equipes, entender operações complexas e otimizar sistemas inteiros. Foi amor à primeira vista.</p>
+          <p>Hoje vejo a Engenharia de Produção como a extensão natural da minha trajetória: juntar a experiência de quem viveu a operação, o pensamento analítico e a tecnologia pra resolver problemas de verdade.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section id="trajetoria" class="wrap bordertop sec-pad">
+      <div class="sh">
+        <div class="top reveal"><span class="kicker">Trajetória</span><span class="line"></span></div>
+        <h2 class="reveal">Cada lugar me ensinou uma coisa</h2>
+        <p class="deck2 reveal">De operador de caixa à prevenção de perdas. O que ficou de cada etapa.</p>
+      </div>
+      <div class="ilist" id="mente">
+        <div class="irow reveal"><span class="inum">01</span><div><h3>Caixa</h3><p class="desc">Aprendi que quem está na operação conhece problemas que nenhum relatório mostra.</p></div></div>
+        <div class="irow reveal"><span class="inum">02</span><div><h3>Balconista</h3><p class="desc">Descobri a importância dos detalhes.</p></div></div>
+        <div class="irow reveal"><span class="inum">03</span><div><h3>Supervisor</h3><p class="desc">Aprendi que liderar é tomar decisões — todos os dias.</p></div></div>
+        <div class="irow reveal"><span class="inum">04</span><div><h3>Administração</h3><p class="desc">Passei a enxergar a operação como um sistema completo.</p></div></div>
+        <div class="irow reveal"><span class="inum">05</span><div><h3>Prevenção de Perdas</h3><p class="desc">Descobri que os dados escondem oportunidades.</p></div></div>
+        <div class="irow reveal"><span class="inum">06</span><div><h3>Inteligência Artificial</h3><p class="desc">Percebi que eu podia construir as ferramentas que sempre quis usar.</p></div></div>
+        <div class="irow reveal"><span class="inum">07</span><div><h3>Engenharia de Produção</h3><p class="desc">Achei a formação que junta pessoas, processos, negócios e tecnologia.</p></div></div>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="impacto" class="wrap bordertop sec-pad">
+      <div class="sh">
+        <div class="top reveal"><span class="kicker">Um caso real</span><span class="line"></span></div>
+        <h2 class="reveal">Quando a curiosidade virou resultado</h2>
+        <p class="deck2 reveal">Sem invenção: gente, processo e número de verdade.</p>
+      </div>
+      <div class="bars-card reveal">
+        <div class="bars">
+          <div class="bar-col">
+            <span class="bar-val" style="color:#a8a29e">R$ 8,5 mil</span>
+            <div class="bar-track"><div class="bar" style="height:24px;background:#a8a29e;transition-delay:.2s"></div></div>
+            <span class="bar-lbl kicker" style="color:var(--soft)">Antes</span>
+          </div>
+          <div class="bar-col">
+            <span class="bar-val" style="color:var(--accent)">R$ 70 mil</span>
+            <div class="bar-track"><div class="bar" style="height:197px;background:var(--accent);transition-delay:.4s"></div></div>
+            <span class="bar-lbl kicker" style="color:var(--soft)">Hoje</span>
+          </div>
+        </div>
+        <p class="bars-cap">receita média por mês com itens próximos ao vencimento</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><span class="kicker">Antes</span><p class="txt">Os produtos próximos ao vencimento geravam cerca de R$ 8.500 por mês.</p></div>
+        <div class="step reveal"><span class="kicker">O que fizemos</span><p class="txt">A gente mudou processos, passou a acompanhar os indicadores de perto e criou novas estratégias pra escoar esses itens.</p></div>
+        <div class="step reveal"><span class="kicker">Resultado</span><p class="txt">Mais de R$ 70.000 por mês, em média.</p></div>
+        <div class="step reveal"><span class="kicker">Impacto</span><p class="txt">Deu pra ampliar o estoque sem que as perdas crescessem na mesma proporção.</p></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projetos" class="wrap bordertop sec-pad">
+      <div class="sh">
+        <div class="top reveal"><span class="kicker">O sistema que faltava</span><span class="line"></span></div>
+        <h2 class="reveal">O SAPP não era um projeto. Era uma necessidade.</h2>
+      </div>
+      <div class="proj-grid">
+        <div>
+          <p class="proj-lead reveal">O SAPP nasceu porque eu me cansava de procurar resposta em dezenas de planilhas. O sistema que eu queria usar não existia — então resolvi construir.</p>
+          <p class="proj-desc reveal">BI para gestão de perdas por vencimento no varejo: dashboard executivo, comparativo entre unidades e períodos e plano de ação automático priorizado por impacto. A demonstração roda com dados fictícios.</p>
+          <div class="proj-cta reveal">
+            <a href="https://saas-prevent-loss.vercel.app" target="_blank" rel="noopener" class="link-accent">Ver a demonstração →</a>
+            <span class="meta">No ar · dados fictícios</span>
+          </div>
+        </div>
+        <div class="mockup reveal">
+          <svg viewBox="0 0 520 360" style="width:100%;display:block" aria-label="Painel do SAPP">
+            <rect x="0" y="0" width="520" height="44" fill="#1c1a17" />
+            <circle cx="22" cy="22" r="5" fill="#b4501f" />
+            <text x="40" y="27" fill="#f6f4ee" font-size="14" font-weight="600" font-family="Georgia,serif">SAPP — Prevenção de Perdas</text>
+            <g>
+              <rect x="16" y="60" width="144" height="64" rx="8" fill="#fff" stroke="#1c1a17" stroke-opacity="0.08" />
+              <text x="30" y="84" font-size="10" fill="#1c1a17" fill-opacity="0.5">Perda total</text>
+              <text x="30" y="108" font-size="20" font-weight="700" fill="#b4501f" font-family="Georgia,serif">R$ 101,7 mil</text>
+              <rect x="188" y="60" width="144" height="64" rx="8" fill="#fff" stroke="#1c1a17" stroke-opacity="0.08" />
+              <text x="202" y="84" font-size="10" fill="#1c1a17" fill-opacity="0.5">Endereçável</text>
+              <text x="202" y="108" font-size="20" font-weight="700" fill="#1f7a6b" font-family="Georgia,serif">48,6%</text>
+              <rect x="360" y="60" width="144" height="64" rx="8" fill="#fff" stroke="#1c1a17" stroke-opacity="0.08" />
+              <text x="374" y="84" font-size="10" fill="#1c1a17" fill-opacity="0.5">Ações</text>
+              <text x="374" y="108" font-size="20" font-weight="700" fill="#1c1a17" font-family="Georgia,serif">12</text>
+            </g>
+            <rect x="16" y="140" width="320" height="200" rx="8" fill="#fff" stroke="#1c1a17" stroke-opacity="0.08" />
+            <text x="32" y="166" font-size="11" fill="#1c1a17" fill-opacity="0.5">Perdas por loja</text>
+            <rect x="36"  y="265" width="30" height="55"  rx="4" fill="#b4501f" opacity="0.55" />
+            <rect x="84"  y="237" width="30" height="83"  rx="4" fill="#b4501f" opacity="0.62" />
+            <rect x="132" y="254" width="30" height="66"  rx="4" fill="#b4501f" opacity="0.69" />
+            <rect x="180" y="211" width="30" height="109" rx="4" fill="#b4501f" opacity="0.76" />
+            <rect x="228" y="192" width="30" height="128" rx="4" fill="#b4501f" opacity="0.83" />
+            <rect x="276" y="224" width="30" height="96"  rx="4" fill="#b4501f" opacity="0.9" />
+            <rect x="352" y="140" width="152" height="200" rx="8" fill="#fff" stroke="#1c1a17" stroke-opacity="0.08" />
+            <text x="368" y="166" font-size="11" fill="#1c1a17" fill-opacity="0.5">Por categoria</text>
+            <g transform="translate(428,250)">
+              <circle r="46" fill="none" stroke="#1c1a17" stroke-opacity="0.08" stroke-width="18" />
+              <circle r="46" fill="none" stroke="#b4501f" stroke-width="18" stroke-dasharray="170 289" transform="rotate(-90)" stroke-linecap="round" />
+              <circle r="46" fill="none" stroke="#1f7a6b" stroke-width="18" stroke-dasharray="70 289" transform="rotate(120)" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <p class="proj-lead reveal" style="margin-top:64px;max-width:var(--readable)">Tem outras ideias que ando rascunhando nas horas vagas — ainda mais no papel do que na tela. Todas nascem do mesmo lugar: um problema que eu já vi de perto.</p>
+      <div class="others">
+        <div class="orow reveal"><div><p class="name">StockVision <span>— Saúde do estoque</span></p><p class="odesc">Giro, cobertura, curva ABC e estoque parado — pra decidir compra e reposição olhando o todo, não o palpite.</p></div><span class="status">Rascunhando</span></div>
+        <div class="orow reveal"><div><p class="name">TransferAI <span>— Remanejamento entre lojas</span></p><p class="odesc">Acha o excesso numa loja, prevê a ruptura na outra e sugere a transferência antes de gerar compra desnecessária.</p></div><span class="status">Rascunhando</span></div>
+        <div class="orow reveal"><div><p class="name">Margin Analytics <span>— Margem e rentabilidade</span></p><p class="odesc">Onde o dinheiro realmente fica: margem por categoria e performance comercial pra apoiar pricing e mix.</p></div><span class="status">Ainda no papel</span></div>
+      </div>
+    </section>
+
+    <!-- LEARNINGS -->
+    <section id="aprendizados" class="wrap bordertop sec-pad">
+      <div class="sh">
+        <div class="top reveal"><span class="kicker">Bastidores</span><span class="line"></span></div>
+        <h2 class="reveal">O que a farmácia me ensinou</h2>
+        <p class="deck2 reveal">Coisas que nenhuma faculdade me ensinou.</p>
+      </div>
+      <div class="ilist">
+        <div class="irow reveal" style="grid-template-columns:auto 1fr"><span class="inum">01</span><h3 style="font-size:1.25rem">Dados contam histórias.</h3></div>
+        <div class="irow reveal"><span class="inum">02</span><h3 style="font-size:1.25rem">Processos importam mais que ferramentas.</h3></div>
+        <div class="irow reveal"><span class="inum">03</span><h3 style="font-size:1.25rem">Tecnologia precisa ser simples.</h3></div>
+        <div class="irow reveal"><span class="inum">04</span><h3 style="font-size:1.25rem">Pessoas sempre vêm antes dos sistemas.</h3></div>
+        <div class="irow reveal"><span class="inum">05</span><h3 style="font-size:1.25rem">Curiosidade é uma vantagem competitiva.</h3></div>
+      </div>
+    </section>
+
+    <!-- BEGINNING -->
+    <section id="comeco" class="wrap bordertop sec-pad">
+      <div class="readable">
+        <span class="kicker reveal">Ainda estou no começo</span>
+        <p class="reveal" style="margin-top:24px;font-size:18px;line-height:1.7;color:var(--muted)">Nada disso veio pronto. Construí cada projeto conciliando trabalho, faculdade e estudos — quase sempre nas horas que sobravam. Sei que estou no início, e o que não me falta é vontade de aprender.</p>
+        <p class="closing reveal">No fim, meu maior diferencial não é programar. É não deixar de perguntar se existe uma forma melhor de fazer as coisas.</p>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contato" class="wrap bordertop sec-pad">
+      <div class="sh">
+        <div class="top reveal"><span class="kicker">Contato</span><span class="line"></span></div>
+        <h2 class="reveal">Vamos trocar uma ideia?</h2>
+        <p class="deck2 reveal">Se você curte operação, dados ou prevenção de perdas, me chama. Gosto de conversar sobre como deixar processo mais simples.</p>
+      </div>
+      <div class="channels">
+        <a class="crow reveal" href="https://www.linkedin.com/in/ryckelmy-fernandes-7532b12a4" target="_blank" rel="noopener"><span class="clab">LinkedIn</span><span class="cval">in/ryckelmy-fernandes</span><span class="arrow">→</span></a>
+        <a class="crow reveal" href="https://github.com/ryckelmy" target="_blank" rel="noopener"><span class="clab">GitHub</span><span class="cval">@ryckelmy</span><span class="arrow">→</span></a>
+        <a class="crow reveal" href="mailto:ryckelmyfernandes3@gmail.com"><span class="clab">E-mail</span><span class="cval">ryckelmyfernandes3@gmail.com</span><span class="arrow">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <div>
+        <p class="fname">Ryckelmy Fernandes</p>
+        <p class="ftag">Nunca quis ser programador. Sempre quis resolver problemas.</p>
+      </div>
+      <div class="foot-links">
+        <a href="https://www.linkedin.com/in/ryckelmy-fernandes-7532b12a4" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ryckelmy" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:ryckelmyfernandes3@gmail.com">E-mail</a>
+        <span style="color:rgba(28,26,23,.35)">© 2025 · Ituiutaba, MG</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // navbar scrolled
+    var nav = document.getElementById('nav');
+    function onScroll(){ if (window.scrollY > 8) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); }
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+    // reveal on scroll
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+    // count-up
+    function countUp(el) {
+      var target = parseFloat(el.dataset.count), dur = 1400, start = performance.now();
+      function tick(now) {
+        var t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('pt-BR');
+        if (t < 1) requestAnimationFrame(tick); else el.textContent = target.toLocaleString('pt-BR');
+      }
+      requestAnimationFrame(tick);
+    }
+    var io2 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { countUp(e.target); io2.unobserve(e.target); } });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('[data-count]').forEach(function (el) { io2.observe(el); });
+  </script>
+</body>
+</html>
