@@ -1,11 +1,12 @@
 /**
- * Fundo "espaço" realista e animado:
- * — céu com temperatura de cor (estrelas brancas, azuladas, quentes e violetas);
- * — estrelas brilhantes com halo e picos de difração (como em fotos de céu profundo);
- * — faixa de "via láctea" sutil atravessando a cena;
- * — 3 camadas em parallax (rolagem contínua, loop sem emenda);
- * — estrelas cadentes ocasionais;
- * — LUZ forte vinda da direita (sol logo fora do quadro), sem mostrar o sol.
+ * Fundo "espaço" fotográfico e animado:
+ * — estrelas com temperatura de cor (brancas, azuladas, quentes, violetas);
+ * — poeira estelar CONCENTRADA ao longo da via láctea (distribuição não-uniforme,
+ *   como no céu real) + halos e picos de difração nas mais brilhantes;
+ * — 3 camadas em parallax (rolagem contínua, loop sem emenda) + estrelas cadentes;
+ * — LUZ forte vinda da direita (sol logo fora do quadro), sem mostrar o sol;
+ * — horizonte de planeta na base, com a borda tocada pela luz;
+ * — granulação de filme sutil (tira o aspecto "flat/artificial").
  *
  * Estrelas geradas de forma determinística (seed fixa) → idêntico no SSR e no
  * cliente (sem hydration mismatch). Decorativo (aria-hidden).
@@ -67,19 +68,39 @@ function makeLayer(
   return out;
 }
 
-/* Poeira distante densa, camada média e estrelas próximas mais brilhantes. */
-const FAR = makeLayer(11, 240, 0.2, 0.55, 0.06, 0.22, 0.05, 0, 0);
-const MID = makeLayer(22, 100, 0.45, 1.0, 0.18, 0.3, 0.2, 0.12, 0);
-const NEAR = makeLayer(33, 34, 0.8, 1.8, 0.4, 0.4, 0.5, 0.55, 0.14);
+/* Poeira concentrada ao longo da faixa da via láctea (diagonal, subindo à direita). */
+function makeBand(seed: number, count: number): Star[] {
+  const rng = mulberry32(seed);
+  const out: Star[] = [];
+  for (let i = 0; i < count; i++) {
+    const x = rng() * 1000;
+    const gauss = rng() + rng() + rng() - 1.5; // aproximação gaussiana [-1.5, 1.5]
+    const y = 560 - x * 0.38 + gauss * 120;
+    if (y < -30 || y > 1030) continue;
+    out.push({
+      x: +x.toFixed(1),
+      y: +y.toFixed(1),
+      r: +(0.2 + rng() * 0.5).toFixed(2),
+      o: +(0.05 + rng() * 0.22).toFixed(2),
+      c: pickColor(rng()),
+      tw: null,
+      halo: false,
+      spike: false,
+    });
+  }
+  return out;
+}
+
+const FAR = makeLayer(11, 260, 0.2, 0.55, 0.06, 0.22, 0.05, 0, 0).concat(makeBand(44, 190));
+const MID = makeLayer(22, 110, 0.45, 1.0, 0.18, 0.3, 0.2, 0.12, 0);
+const NEAR = makeLayer(33, 36, 0.8, 1.8, 0.4, 0.4, 0.5, 0.55, 0.14);
 
 function Tile({ stars }: { stars: Star[] }) {
   return (
     <svg className="block h-1/2 w-full" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
       {stars.map((s, i) => (
         <g key={i}>
-          {/* halo suave das estrelas brilhantes */}
           {s.halo && <circle cx={s.x} cy={s.y} r={s.r * 3.4} fill={s.c} opacity={s.o * 0.18} />}
-          {/* picos de difração (como lentes fotografam estrelas fortes) */}
           {s.spike && (
             <g stroke={s.c} strokeWidth="0.5" opacity={s.o * 0.45} strokeLinecap="round">
               <line x1={s.x - s.r * 8} y1={s.y} x2={s.x + s.r * 8} y2={s.y} />
@@ -112,6 +133,9 @@ function StarLayer({ stars, className }: { stars: Star[]; className: string }) {
     </div>
   );
 }
+
+const GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
 export function SpaceBackground() {
   return (
@@ -189,6 +213,22 @@ export function SpaceBackground() {
       <StarLayer stars={MID} className="layer-mid" />
       <StarLayer stars={NEAR} className="layer-near" />
 
+      {/* horizonte de planeta na base, borda tocada pela luz */}
+      <div
+        className="absolute bottom-[-78vw] left-1/2 h-[86vw] w-[175vw] -translate-x-1/2 rounded-[50%]"
+        style={{
+          background: "radial-gradient(closest-side, #0b0912 0%, #080710 58%, #060509 100%)",
+          boxShadow:
+            "0 -1px 0 rgba(255,238,214,0.20), 0 -12px 44px -8px rgba(255,225,190,0.10), 0 -34px 100px -24px rgba(139,92,246,0.16), inset 0 26px 70px -24px rgba(255,240,220,0.06)",
+        }}
+      />
+      <div
+        className="absolute bottom-[5vw] right-[4%] h-[3vw] min-h-[24px] w-[46%] rounded-full blur-2xl"
+        style={{
+          background: "linear-gradient(to left, rgba(255,238,214,0.15), rgba(167,139,250,0.05) 60%, transparent)",
+        }}
+      />
+
       {/* estrelas cadentes ocasionais */}
       <span
         className="shooting-star"
@@ -209,10 +249,16 @@ export function SpaceBackground() {
         style={{ background: "linear-gradient(255deg, rgba(255,240,224,0.06), transparent 45%)" }}
       />
 
-      {/* vinheta — escurece o lado oposto e a base, dá profundidade e leitura */}
+      {/* vinheta — escurece o lado oposto e a base */}
       <div
         className="absolute inset-0"
         style={{ background: "radial-gradient(120% 120% at 80% 30%, transparent 48%, rgba(0,0,0,0.55) 100%)" }}
+      />
+
+      {/* granulação de filme */}
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: GRAIN, opacity: 0.05, mixBlendMode: "overlay" }}
       />
     </div>
   );

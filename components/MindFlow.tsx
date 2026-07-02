@@ -4,33 +4,32 @@ import { mindFlow } from "@/lib/data";
 
 export function MindFlow() {
   return (
-    <section id="mente" className="mx-auto max-w-content scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+    <section id="mente" className="mx-auto max-w-content scroll-mt-24 px-5 py-24 sm:px-8 sm:py-36">
       <SectionHeading
+        index="03"
         kicker="Como eu penso"
         title="Meu jeito de resolver problemas"
-        deck="Não é talento, é método. Quase sempre começa por uma pergunta."
-        center
+        deck="Não é talento, é método. Quase sempre começa por uma pergunta — e termina em melhoria contínua."
       />
 
-      <div className="mx-auto mt-16 flex max-w-md flex-col items-stretch">
-        {mindFlow.map((step, i) => (
-          <div key={step}>
-            <Reveal delay={Math.min(i, 4) * 0.04}>
-              <div className="flex items-center gap-4 rounded-xl border border-line bg-surface px-5 py-4 transition-colors hover:border-purple/50">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-purple/15 text-xs font-semibold text-purple-hover">
-                  {i + 1}
+      {/* framework board: grade full-width com linhas finas */}
+      <Reveal delay={0.1}>
+        <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {mindFlow.map((step, i) => (
+            <div key={step} className="relative bg-[#0e0e11] p-8 transition-colors hover:bg-[#131318] sm:p-9">
+              <span className="block text-5xl font-semibold leading-none tabular-nums text-purple/15">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p className="mt-6 text-lg font-medium tracking-tight">{step}</p>
+              {i < mindFlow.length - 1 && (
+                <span aria-hidden className="absolute bottom-7 right-7 text-purple/40">
+                  →
                 </span>
-                <span className="text-base font-medium">{step}</span>
-              </div>
-            </Reveal>
-            {i < mindFlow.length - 1 && (
-              <div aria-hidden className="flex justify-center py-1.5">
-                <span className="text-line">↓</span>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </Reveal>
     </section>
   );
 }

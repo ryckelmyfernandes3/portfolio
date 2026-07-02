@@ -1,10 +1,9 @@
 import { Reveal } from "./Reveal";
-import { closing } from "@/lib/data";
 
 export function Beginning() {
   return (
-    <section id="comeco" className="mx-auto max-w-content scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto max-w-readable text-center">
+    <section id="comeco" className="mx-auto max-w-content scroll-mt-24 px-5 py-24 sm:px-8 sm:py-36">
+      <div className="max-w-3xl">
         <Reveal>
           <span className="kicker">Ainda estou no começo</span>
         </Reveal>
@@ -16,13 +15,15 @@ export function Beginning() {
             exatamente isso que me move a continuar aprendendo.
           </p>
         </Reveal>
-        <Reveal delay={0.12}>
-          <p className="mt-12 text-3xl font-semibold leading-snug tracking-tight sm:text-4xl">
-            Nunca quis apenas criar sistemas.{" "}
-            <span className="text-purple">Sempre quis resolver problemas.</span>
-          </p>
-        </Reveal>
       </div>
+
+      {/* fecho em escala de pôster */}
+      <Reveal delay={0.12}>
+        <p className="mt-16 max-w-6xl text-balance text-[clamp(2.2rem,4.8vw,4.6rem)] font-semibold leading-[1.06] tracking-[-0.02em]">
+          Nunca quis apenas criar sistemas.{" "}
+          <span className="grad-purple">Sempre quis resolver problemas.</span>
+        </p>
+      </Reveal>
     </section>
   );
 }

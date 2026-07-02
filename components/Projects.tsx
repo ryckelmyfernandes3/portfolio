@@ -113,6 +113,7 @@ export function Projects() {
   return (
     <section id="projetos" className="mx-auto max-w-content scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
       <SectionHeading
+        index="05"
         kicker="Projetos"
         title="Soluções para problemas reais"
         deck="Não são só sistemas. Cada um nasceu de um problema que eu vivi na operação."

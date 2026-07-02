@@ -1,28 +1,35 @@
 import { Reveal } from "./Reveal";
 
 interface SectionHeadingProps {
+  index?: string;
   kicker: string;
   title: string;
   deck?: string;
-  center?: boolean;
 }
 
-export function SectionHeading({ kicker, title, deck, center }: SectionHeadingProps) {
+/** Cabeçalho editorial full-width: numeração + kicker + título grande à esquerda, deck à direita. */
+export function SectionHeading({ index, kicker, title, deck }: SectionHeadingProps) {
   return (
-    <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-readable"}>
-      <Reveal>
-        <span className="kicker">{kicker}</span>
-      </Reveal>
-      <Reveal delay={0.06}>
-        <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-[2.6rem]">
-          {title}
-        </h2>
-      </Reveal>
+    <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div className="lg:col-span-8">
+        <Reveal>
+          <div className="flex items-center gap-4">
+            {index && (
+              <span className="text-sm font-semibold tabular-nums text-purple/70">{index}</span>
+            )}
+            <span className="kicker">{kicker}</span>
+            <span className="hidden h-px flex-1 bg-line sm:block" />
+          </div>
+        </Reveal>
+        <Reveal delay={0.06}>
+          <h2 className="mt-6 text-4xl font-semibold leading-[1.04] tracking-tight sm:text-5xl xl:text-6xl">
+            {title}
+          </h2>
+        </Reveal>
+      </div>
       {deck && (
         <Reveal delay={0.1}>
-          <p className={`mt-4 text-lg leading-relaxed text-muted ${center ? "mx-auto" : ""}`}>
-            {deck}
-          </p>
+          <p className="text-lg leading-relaxed text-muted lg:col-span-4 lg:pb-2">{deck}</p>
         </Reveal>
       )}
     </div>

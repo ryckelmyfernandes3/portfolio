@@ -20,8 +20,8 @@ const config: Config = {
         muted: "#A1A1AA",
       },
       maxWidth: {
-        content: "1080px",
-        readable: "640px",
+        content: "1500px",
+        readable: "680px",
       },
       keyframes: {
         "fade-up": {

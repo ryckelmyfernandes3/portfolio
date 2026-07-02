@@ -12,6 +12,7 @@ export function EngenhariaProducao() {
   return (
     <section id="engenharia" className="mx-auto max-w-content scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
       <SectionHeading
+        index="07"
         kicker="Engenharia de Produção"
         title="A formação que junta tudo"
         deck="Eu procurava uma graduação que reunisse gestão, negócios, processos e tecnologia. A Engenharia de Produção é a extensão natural da minha trajetória — onde a experiência de quem viveu a operação encontra o pensamento analítico."
