@@ -26,7 +26,7 @@ export function Hero() {
             className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-[3.4rem]"
           >
             Enquanto muitos viam apenas planilhas, eu comecei a enxergar{" "}
-            <span className="text-purple">oportunidades</span>.
+            <span className="grad-purple">oportunidades</span>.
           </motion.h1>
 
           <motion.p
@@ -39,7 +39,7 @@ export function Hero() {
           <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-3">
             <a
               href="#historia"
-              className="rounded-xl bg-purple px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-purple-hover"
+              className="rounded-xl bg-purple px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_32px_-10px_rgba(139,92,246,0.65)] transition hover:bg-purple-hover hover:shadow-[0_12px_40px_-10px_rgba(167,139,250,0.75)]"
             >
               Conhecer minha história
             </a>

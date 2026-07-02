@@ -32,12 +32,15 @@ export function Historia() {
         <p className="kicker mt-20">A evolução, passo a passo</p>
       </Reveal>
       <ol className="relative mt-8 max-w-readable">
-        <span aria-hidden className="absolute left-[7px] top-2 bottom-2 w-px bg-line" />
+        <span
+          aria-hidden
+          className="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-purple/60 via-line to-transparent"
+        />
         {journey.map((step, i) => (
           <li key={step.role} className="relative pl-10 pb-10 last:pb-0">
             <span
               aria-hidden
-              className="absolute left-0 top-1.5 h-[15px] w-[15px] rounded-full border-2 border-purple bg-bg"
+              className="absolute left-0 top-1.5 h-[15px] w-[15px] rounded-full border-2 border-purple bg-bg shadow-[0_0_12px_2px_rgba(139,92,246,0.45)]"
             />
             <Reveal delay={Math.min(i, 4) * 0.05}>
               <h3 className="text-lg font-semibold tracking-tight">{step.role}</h3>
