@@ -28,8 +28,8 @@ export function SectionHeading({ index, kicker, title, deck }: SectionHeadingPro
         </Reveal>
       </div>
       {deck && (
-        <Reveal delay={0.1}>
-          <p className="text-lg leading-relaxed text-muted lg:col-span-4 lg:pb-2">{deck}</p>
+        <Reveal delay={0.1} className="lg:col-span-4 lg:pb-2">
+          <p className="text-lg leading-relaxed text-muted">{deck}</p>
         </Reveal>
       )}
     </div>
